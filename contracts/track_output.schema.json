@@ -1,0 +1,187 @@
+{
+  "contract_format": "mkw-track-output",
+  "schema_version": "1.0.0",
+  "description": "Versioned contract for a single track directory produced by DatasetWriter. NPZ array requirements are listed explicitly because NPZ is not JSON Schema.",
+  "track_directory": {
+    "required_files": [
+      "segments.npz",
+      "segments.jsonl",
+      "course_mesh.npz",
+      "metadata.json",
+      "track.json",
+      "graph_nodes.jsonl",
+      "graph_routes.jsonl",
+      "graph_edges.jsonl",
+      "graph.json",
+      "graph.npz"
+    ],
+    "optional_files": [
+      "normalization.json",
+      "qa_report.json",
+      "preview.html",
+      "preview.png"
+    ],
+    "unversioned_current_layout_supported": true,
+    "coordinate_conventions": {
+      "world": "track/world XYZ in metres; Y is height",
+      "points": "canonical segment-local XYZ in metres; basis columns are forward, up, lateral",
+      "points_world": "track/world XYZ in metres",
+      "points_normalized": "optional scale-only dataset-normalized canonical local XYZ"
+    },
+    "files": {
+      "segments.npz": {
+        "required_arrays": [
+          "points",
+          "points_world",
+          "point_mask",
+          "collision_types",
+          "source_triangles",
+          "segment_origins",
+          "segment_bases",
+          "segment_ids",
+          "segment_lengths_m",
+          "segment_areas_m2",
+          "segment_start",
+          "segment_end",
+          "primary_checkpoint",
+          "segment_centroids",
+          "node_progress",
+          "edge_source",
+          "edge_target",
+          "edge_is_reverse",
+          "edge_is_cycle",
+          "edge_split_flag",
+          "edge_merge_flag"
+        ],
+        "optional_arrays": [
+          "points_normalized"
+        ]
+      },
+      "course_mesh.npz": {
+        "required_arrays": [
+          "vertices",
+          "collision_types",
+          "source_indices"
+        ]
+      },
+      "graph.npz": {
+        "required_arrays": [
+          "node_ids",
+          "node_progress",
+          "node_centroid_world",
+          "node_centroid_start",
+          "node_segment_length_m",
+          "node_quad_width_m",
+          "node_item_box_count",
+          "node_is_split",
+          "node_is_merge",
+          "node_previous_id",
+          "edge_ids",
+          "edge_source",
+          "edge_target",
+          "edge_delta",
+          "edge_delta_progress",
+          "edge_is_reverse",
+          "edge_is_cycle",
+          "edge_split_flag",
+          "edge_merge_flag"
+        ],
+        "optional_arrays": [
+          "node_features_normalized",
+          "node_centroid_previous"
+        ]
+      },
+      "segments.jsonl": {
+        "required_record_fields": [
+          "segment_id",
+          "routes",
+          "coordinate_frame",
+          "length_m",
+          "area_m2",
+          "n_points",
+          "expected_points",
+          "candidate_points",
+          "start_mid",
+          "end_mid",
+          "slices"
+        ],
+        "required_slice_fields": [
+          "from_cp",
+          "to_cp",
+          "t_start",
+          "t_end",
+          "cells"
+        ]
+      },
+      "graph_nodes.jsonl": {
+        "required_record_fields": [
+          "node_id",
+          "segment_id",
+          "routes",
+          "features",
+          "progress_by_route",
+          "previous_by_route",
+          "frame"
+        ]
+      },
+      "graph_routes.jsonl": {
+        "required_record_fields": [
+          "route_id",
+          "total_length_m",
+          "lap_distance_m",
+          "nodes",
+          "edges"
+        ]
+      },
+      "graph_edges.jsonl": {
+        "required_record_fields": [
+          "edge_id",
+          "source",
+          "target",
+          "routes",
+          "delta_xyz",
+          "delta_progress",
+          "is_reverse",
+          "is_cycle"
+        ]
+      },
+      "metadata.json": {
+        "required_fields": [
+          "track",
+          "coordinate_units",
+          "point_coordinates",
+          "checkpoints",
+          "checkpoint_edges",
+          "routes",
+          "graph"
+        ],
+        "optional_fields": [
+          "output_schema",
+          "normalization"
+        ]
+      },
+      "track.json": {
+        "required_fields": [
+          "track",
+          "segments",
+          "points",
+          "config"
+        ],
+        "optional_fields": [
+          "output_schema",
+          "normalization",
+          "normalized_points"
+        ]
+      },
+      "graph.json": {
+        "required_fields": [
+          "node_count",
+          "edge_count",
+          "feature_names",
+          "is_cycle",
+          "cycle_scope"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+numpy
+scipy
+# Optional robustness layer for general polygon repair.  Simple concave
+# polygons and bow-tie checkpoint quads have a pure-Python fallback.
+shapely>=2.0
+# Optional acceleration layer for farthest-point sampling.
+numba
