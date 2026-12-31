@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KGT Viz</title>
+<script>
+/* set before first paint so the page never flashes the wrong theme */
+try { var t = localStorage.getItem("kgt.theme"); } catch (e) { var t = null; }
+document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 16 16"><path d="M10 3.5L5.5 8l4.5 4.5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 16 16"><path d="M6 3.5L10.5 8 6 12.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+    <symbol id="i-home" viewBox="0 0 16 16"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></symbol>
+    <symbol id="i-top" viewBox="0 0 16 16"><path d="M8 1.5v6M5.5 5L8 7.5 10.5 5M2 11.5l6-2.5 6 2.5-6 3z"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 16 16"><path d="M13.5 8A5.5 5.5 0 1 1 11.6 3.8M13.5 1.8v3h-3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z" fill="currentColor"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 16 16"><path d="M4 4h8v8H4z" fill="currentColor"/></symbol>
+    <symbol id="i-left" viewBox="0 0 16 16"><path d="M2 3h12v10H2zM6 3v10"/></symbol>
+    <symbol id="i-right" viewBox="0 0 16 16"><path d="M2 3h12v10H2zM10 3v10"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <!-- ============ Title bar ============ -->
+  <header id="topbar">
+    <button id="btnLeft" class="icon-btn" aria-label="Show or hide the pipeline panel" data-tip="Pipeline panel [" aria-pressed="true"><svg><use href="#i-left"/></svg></button>
+    <div class="picker">
+      <button id="trackButton" class="track-button" aria-haspopup="dialog" aria-expanded="false" aria-controls="trackPop">
+        <span id="trackName">No track loaded</span><svg><use href="#i-chev"/></svg>
+      </button>
+      <div id="trackPop" class="popover track-pop" role="dialog" aria-label="Choose a track" hidden>
+        <input id="trackSearch" type="search" placeholder="Find a track" autocomplete="off" aria-label="Find a track" role="combobox" aria-controls="trackList" aria-expanded="true">
+        <div id="trackList" role="listbox" aria-label="Tracks"></div>
+        <button id="btnUploadPop" class="btn wide">Add a track from .szs or .zip</button>
+      </div>
+    </div>
+    <p id="trackFacts" class="track-facts"></p>
+    <div class="top-actions">
+      <button id="btnActivity" class="btn quiet" aria-expanded="false" aria-controls="activityPop">Activity</button>
+      <button id="btnHelp" class="btn quiet" aria-expanded="false" aria-controls="helpPop">Shortcuts</button>
+      <button id="btnTheme" class="icon-btn" aria-label="Switch between light and dark" data-tip="Light or dark"><svg><use href="#i-theme"/></svg></button>
+      <button id="btnUpload" class="btn">Add track</button>
+      <button id="btnRight" class="icon-btn" aria-label="Show or hide the details panel" data-tip="Details panel ]" aria-pressed="true"><svg><use href="#i-right"/></svg></button>
+    </div>
+    <div id="activityPop" class="popover right-pop" hidden><h2>Activity</h2><div id="logBox" class="log-box" role="log"></div></div>
+    <div id="helpPop" class="popover right-pop" hidden>
+      <h2>Mouse</h2>
+      <dl class="keys">
+        <dt>Drag</dt><dd>Orbit</dd><dt>Right-drag</dt><dd>Pan</dd><dt>Wheel</dt><dd>Zoom</dd>
+        <dt>Click</dt><dd>Show details</dd><dt>Double-click</dt><dd>Show details and fly there</dd>
+      </dl>
+      <h2>Keyboard</h2>
+      <dl class="keys">
+        <dt><kbd>/</kbd></dt><dd>Find a track</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous or next node on the lap</dd>
+        <dt><kbd>L</kbd></dt><dd>Fly the lap</dd>
+        <dt><kbd>F</kbd></dt><dd>Fly to the selection</dd>
+        <dt><kbd>R</kbd> <kbd>T</kbd></dt><dd>Fit whole track, view from above</dd>
+        <dt><kbd>Space</kbd></dt><dd>Auto-rotate</dd>
+        <dt><kbd>1</kbd> to <kbd>9</kbd></dt><dd>Toggle layers, left to right</dd>
+        <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Hide the side panels</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Clear the selection</dd>
+      </dl>
+      <h2>Lap profile</h2>
+      <p class="hint">Click or drag along it to move through the lap. Small squares mark item boxes, a dashed line is an alternative route, and the strip below shows the mix of collision types.</p>
+    </div>
+  </header>
+
+  <!-- ============ Pipeline ============ -->
+  <nav id="left" aria-label="Pipeline">
+    <h2>Pipeline</h2>
+    <p class="hint">Pick a stage to see what it produced.</p>
+    <ol id="stageList"></ol>
+  </nav>
+
+  <!-- ============ Plan view ============ -->
+  <main id="viewport">
+    <div id="layerBar" class="layer-bar">
+      <div id="layerToggles" role="group" aria-label="Layers"></div>
+      <button id="btnDisplay" class="btn quiet" aria-expanded="false" aria-controls="displayPop">Display</button>
+    </div>
+    <div id="canvasWrap"></div>
+
+    <div id="displayPop" class="popover display-pop" hidden>
+      <h2>Surface</h2>
+      <label class="row"><span>Opacity</span><input id="meshOpacity" type="range" min="0.05" max="1" step="0.05" value="0.85"><output id="meshOpacityOut">0.85</output></label>
+      <label class="check"><input id="meshWire" type="checkbox">Show triangle edges</label>
+      <h2>Points</h2>
+      <label class="row"><span>Size</span><input id="pointSize" type="range" min="4" max="40" step="1" value="12"><output id="pointSizeOut">12</output></label>
+      <label class="row"><span>Opacity</span><input id="pointOpacity" type="range" min="0.05" max="1" step="0.05" value="0.9"><output id="pointOpacityOut">0.90</output></label>
+      <label class="row"><span>Draw</span><select id="pointStride"><option value="1">All points</option><option value="2">Every 2nd point</option><option value="4">Every 4th point</option></select></label>
+      <h2>Graph</h2>
+      <label class="row"><span>Node size</span><input id="nodeRadius" type="range" min="1" max="12" step="0.5" value="3.5"><output id="nodeRadiusOut">3.5 m</output></label>
+      <label class="row"><span>Link width</span><input id="edgeRadius" type="range" min="0.2" max="4" step="0.2" value="1.1"><output id="edgeRadiusOut">1.1 m</output></label>
+      <label class="check"><input id="showReverse" type="checkbox" checked>Reverse links</label>
+      <label class="check"><input id="showArrows" type="checkbox" checked>Direction arrows</label>
+      <label class="check"><input id="graphXray" type="checkbox">See the graph through the surface</label>
+      <h2>Scene</h2>
+      <label class="check"><input id="showHud" type="checkbox">Frame rate and camera position</label>
+    </div>
+
+    <section id="legend" class="legend" aria-label="Colour key">
+      <div class="legend-head">
+        <div id="legendTabs" class="seg" role="group" aria-label="Show colours for"></div>
+        <button id="legendToggle" class="icon-btn small" aria-label="Collapse the colour key" aria-expanded="true"><svg><use href="#i-chev"/></svg></button>
+      </div>
+      <div id="legendBody">
+        <select id="meshColorMode" aria-label="Colour the surface by"><option value="collision">Collision type</option><option value="height">Height</option></select>
+        <select id="pointColorMode" aria-label="Colour points by"><option value="collision">Collision type</option><option value="progress">Lap progress</option><option value="height">Height</option><option value="source">Source triangle</option></select>
+        <select id="nodeColorMode" aria-label="Colour nodes by"><option value="progress">Lap progress</option><option value="length">Segment length</option><option value="kind">Splits and merges</option><option value="items">Item boxes</option></select>
+        <div id="legendKey"></div>
+      </div>
+    </section>
+
+    <div class="cam" role="group" aria-label="Camera">
+      <button id="btnResetView" class="icon-btn" aria-label="Fit whole track" data-tip="Fit whole track R"><svg><use href="#i-home"/></svg></button>
+      <button id="btnTopView" class="icon-btn" aria-label="View from above" data-tip="View from above T"><svg><use href="#i-top"/></svg></button>
+      <button id="btnFocusSel" class="icon-btn" aria-label="Fly to selection" data-tip="Fly to selection F"><svg><use href="#i-focus"/></svg></button>
+      <button id="btnAutoRotate" class="icon-btn" aria-label="Auto-rotate" aria-pressed="false" data-tip="Auto-rotate Space"><svg><use href="#i-rotate"/></svg></button>
+    </div>
+
+    <div id="hoverCard" class="hover-card" hidden></div>
+    <div id="notices" class="notices" aria-live="polite"><div id="jobStatus" class="notice job" hidden></div></div>
+    <div id="hud" class="hud" hidden></div>
+    <div id="loading" class="loading" hidden><div class="bar"></div><div id="loadingText">Loading</div></div>
+    <div id="dropOverlay" class="drop-overlay" hidden>Drop a .szs or .zip to add the track</div>
+  </main>
+
+  <!-- ============ Lap profile ============ -->
+  <section id="profile" aria-label="Lap profile">
+    <div class="profile-side">
+      <button id="btnTour" class="btn"><svg><use href="#i-play"/></svg><span>Fly the lap</span></button>
+      <select id="profileMetric" aria-label="Profile shows"><option value="elevation">Elevation</option><option value="width">Track width</option><option value="length">Segment length</option></select>
+      <p id="profileReadout" class="readout"></p>
+    </div>
+    <canvas id="profileCanvas" tabindex="0" role="slider" aria-label="Position on the lap" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+  </section>
+
+  <!-- ============ Details ============ -->
+  <aside id="right" aria-label="Details">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-inspect" aria-controls="panel-inspect" aria-selected="true">Inspect</button>
+      <button role="tab" id="tab-tune" aria-controls="panel-tune" aria-selected="false">Tune<span id="tuneCount" class="count" hidden></span></button>
+      <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" hidden>Compare</button>
+    </div>
+    <div id="panel-inspect" class="tab-panel" role="tabpanel" aria-labelledby="tab-inspect"><div id="inspector"></div></div>
+    <div id="panel-tune" class="tab-panel" role="tabpanel" aria-labelledby="tab-tune" hidden>
+      <p class="hint">Change settings, then recompute this track. The result opens as a new dataset beside the original, with a comparison.</p>
+      <div id="configFields"></div>
+      <div class="tune-foot">
+        <button id="btnRecompute" class="btn primary" disabled>Recompute track</button>
+        <button id="btnConfigReset" class="btn quiet" disabled>Undo all changes</button>
+      </div>
+    </div>
+    <div id="panel-compare" class="tab-panel" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <div id="diffBody"></div>
+      <label class="check"><input id="showDiffOverlay" type="checkbox" checked>Colour nodes by how far they moved</label>
+      <div class="diff-key">
+        <span><i style="background:#2f9e5b"></i>Same place</span><span><i style="background:#d99a12"></i>Moved</span>
+        <span><i style="background:#d63a2f"></i>Only in the original</span><span><i style="background:#7a4be0"></i>Only in the new one</span>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<dialog id="confirmDialog"><p id="confirmText"></p><form method="dialog"><button class="btn" value="no">Cancel</button><button class="btn primary" value="yes" id="confirmYes">Recompute anyway</button></form></dialog>
+<input id="fileInput" type="file" accept=".szs,.zip" hidden>
+<script type="importmap">
+{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/"}}
+</script>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
