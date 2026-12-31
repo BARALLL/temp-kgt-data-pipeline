@@ -7,15 +7,15 @@ these names for callers of the original loading API.
 
 from __future__ import annotations
 
-from collections import deque
+from collections import defaultdict, deque
 from dataclasses import dataclass
 from typing import List, Optional, Sequence
 
 import numpy as np
 
 from .config import PipelineConfig
-from .geometry import closest_point_on_segment_2d, edge_midline
-from .models import CheckpointEdge, CheckpointGraph, Route, Slice
+from .geometry import closest_point_on_segment_2d, edge_midline, slice_length_m
+from .models import CheckpointEdge, CheckpointGraph, Route, Segment, Slice
 
 EPS = 1e-9
 
@@ -156,19 +156,127 @@ def _slices_for_edges(
     return result
 
 
+def route_traversal_components(route: Route, graph: CheckpointGraph) -> list[list[Slice]]:
+    """Return route slices grouped by approach and individual lap occurrence.
+
+    The groups are important when a continuous physical segment crosses a lap
+    or approach boundary.  Geometry is shared, but those occurrences must not
+    be merged into one route node merely because their slice parameters touch.
+    """
+    if route.lap_edges is None:
+        slices = _slices_for_edges(route.edges, route.start_t, route.is_cycle)
+        return [slices] if slices else []
+    components: list[list[Slice]] = []
+    approach = route.edges[: route.approach_edge_count]
+    if approach:
+        prefix = _slices_for_edges(approach, route.start_t, False)
+        if prefix:
+            components.append(prefix)
+    for _ in range(route.lap_repetitions):
+        lap = _slices_for_edges(route.lap_edges, route.lap_start_t, True)
+        if lap:
+            components.append(lap)
+    return components
+
+
 def route_traversal_slices(route: Route, graph: CheckpointGraph) -> list:
     """Return ordered physical slices for a complete route occurrence.
 
     Repetitions affect only this route record.  They reuse exactly the same
     physical segments on subsequent laps.
     """
-    if route.lap_edges is None:
-        return _slices_for_edges(route.edges, route.start_t, route.is_cycle)
-    approach = route.edges[: route.approach_edge_count]
-    result = _slices_for_edges(approach, route.start_t, False) if approach else []
-    for _ in range(route.lap_repetitions):
-        result.extend(_slices_for_edges(route.lap_edges, route.lap_start_t, True))
-    return result
+    return [
+        slice_
+        for component in route_traversal_components(route, graph)
+        for slice_ in component
+    ]
+
+
+def route_segment_occurrences(
+    graph: CheckpointGraph,
+    route: Route,
+    segments: list[Segment],
+) -> tuple[list[int], list[dict], list[str]]:
+    """Align a route traversal with unique physical segment occurrences.
+
+    A route occurrence can cover only part of a segment when the route starts,
+    finishes, or crosses an approach/lap boundary inside that segment.  The
+    returned ``slices`` are therefore the exact route-covered portions, not the
+    whole segment.  Their lengths sum to the route's midline length while each
+    physical terrain interval still belongs to exactly one segment.
+    """
+    by_edge: dict[tuple[int, int], list[tuple[float, float, int]]] = defaultdict(list)
+    for segment in segments:
+        for slice_ in segment.slices:
+            if slice_.t_end - slice_.t_start <= EPS:
+                continue
+            by_edge[slice_.edge.key].append(
+                (float(slice_.t_start), float(slice_.t_end), int(segment.segment_id))
+            )
+    for values in by_edge.values():
+        values.sort(key=lambda item: (item[0], item[1], item[2]))
+
+    ids: list[int] = []
+    occurrences: list[dict] = []
+    warnings: list[str] = []
+    for component_index, component in enumerate(route_traversal_components(route, graph)):
+        component_start = len(occurrences)
+        previous: dict | None = None
+        for route_slice in component:
+            if route_slice.t_end - route_slice.t_start <= EPS:
+                continue
+            overlaps = []
+            for start, end, segment_id in by_edge.get(route_slice.edge.key, []):
+                a = max(float(route_slice.t_start), start)
+                b = min(float(route_slice.t_end), end)
+                if b - a > EPS:
+                    overlaps.append((a, b, segment_id))
+            overlaps.sort(key=lambda item: (item[0], item[1], item[2]))
+            if not overlaps:
+                warnings.append(
+                    f"route {route.route_id} has no physical segment for "
+                    f"{route_slice.edge.key} [{route_slice.t_start:.9f}, {route_slice.t_end:.9f}]"
+                )
+                previous = None
+                continue
+            for a, b, segment_id in overlaps:
+                covered = Slice(route_slice.edge, a, b)
+                # Merge only contiguous pieces within one approach/lap group.
+                # A repeated lap or a separate approach always gets a new
+                # occurrence, even when it reuses the same physical node.
+                if (
+                    previous is not None
+                    and previous["segment_id"] == segment_id
+                    and len(previous["slices"]) > 0
+                ):
+                    previous["slices"].append(covered)
+                    previous["length_m"] += float(slice_length_m(graph, covered))
+                else:
+                    previous = {
+                        "segment_id": int(segment_id),
+                        "slices": [covered],
+                        "length_m": float(slice_length_m(graph, covered)),
+                        "component": int(component_index),
+                    }
+                    occurrences.append(previous)
+                    ids.append(int(segment_id))
+        if len(occurrences) == component_start and component:
+            warnings.append(
+                f"route {route.route_id} component {component_index} has no physical nodes"
+            )
+
+    expected = sum(
+        float(slice_length_m(graph, slice_))
+        for component in route_traversal_components(route, graph)
+        for slice_ in component
+    )
+    actual = float(sum(item["length_m"] for item in occurrences))
+    if abs(expected - actual) > 1e-5:
+        warnings.append(
+            f"route {route.route_id} physical occurrence length {actual:.9f} "
+            f"does not match traversal length {expected:.9f}"
+        )
+    return ids, occurrences, warnings
 
 
 def enumerate_routes(graph: CheckpointGraph, config: PipelineConfig) -> RouteComputation:

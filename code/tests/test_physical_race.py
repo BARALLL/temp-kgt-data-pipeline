@@ -163,8 +163,16 @@ class PhysicalRaceTests(unittest.TestCase):
         second_segments = [segment.signature for segment in assembled[1][0].segments]
         self.assertEqual(first_segments, second_segments)
         self.assertEqual(assembled[0][0].links, assembled[1][0].links)
-        self.assertEqual(assembled[0][1].graph["physical"]["forward_edge_count"], 3)
-        self.assertEqual(assembled[1][1].graph["physical"]["forward_edge_count"], 3)
+        # Continuous 36 m packing can combine several checkpoint quads into
+        # one physical node.  Lap count must still leave that graph unchanged.
+        self.assertEqual(
+            assembled[0][1].graph["physical"]["forward_edge_count"],
+            len([link for link in assembled[0][0].links if not link.get("route_only", False)]),
+        )
+        self.assertEqual(
+            assembled[1][1].graph["physical"]["forward_edge_count"],
+            len([link for link in assembled[1][0].links if not link.get("route_only", False)]),
+        )
 
     def test_looping_progress_wraps_at_each_lap(self):
         graph = _graph([(0, 1), (1, 2), (2, 0)], lap_indices=[0], starts=[[0.0, 0.0, 0.0]])
@@ -178,17 +186,33 @@ class PhysicalRaceTests(unittest.TestCase):
         self.assertEqual(route["progress_mode"], "lap_relative")
         self.assertAlmostEqual(route["lap_cycle_length_m"], 40.0)
         self.assertAlmostEqual(route["lap_progress_origin_distance_m"], 0.0)
-        by_node = defaultdict(list)
+        # Node occurrences now represent continuous 36 m pieces, not individual
+        # checkpoint quads.  Every occurrence still uses the same lap-relative
+        # normalization, and each lap reuses the same physical node sequence.
+        lap_length = route["lap_cycle_length_m"]
+        origin = route["lap_progress_origin_distance_m"]
         for entry in route["nodes"]:
-            by_node[entry["node_id"]].append(entry)
-        for node_id in (0, 1, 2):
-            values = [entry["progress"] for entry in by_node[node_id]]
-            self.assertEqual(len(values), 3)
-            for value in values[1:]:
-                self.assertAlmostEqual(value, values[0])
-        self.assertAlmostEqual(route["nodes"][0]["progress"], 0.125)
-        self.assertAlmostEqual(route["nodes"][1]["progress"], 0.375)
-        self.assertAlmostEqual(route["nodes"][2]["progress"], 0.75)
+            expected = ((entry["mid_distance_m"] - origin) % lap_length) / lap_length
+            self.assertAlmostEqual(entry["progress"], expected)
+        lap_events = [
+            event for event in route["progress_events"]
+            if event["type"] == "lap_counter"
+        ]
+        self.assertEqual(
+            [event["distance_m"] for event in lap_events],
+            [0.0, 40.0, 80.0, 120.0],
+        )
+        self.assertEqual(route["counted_lap_counter_crossings"], 3)
+        lap_sequences = []
+        for lap_index in range(3):
+            start = lap_index * 40.0
+            lap_sequences.append([
+                (entry["node_id"], round(entry["progress"], 7))
+                for entry in route["nodes"]
+                if start <= entry["start_distance_m"] < start + 40.0
+            ])
+        self.assertEqual(lap_sequences[0], lap_sequences[1])
+        self.assertEqual(lap_sequences[1], lap_sequences[2])
         self.assertTrue(all(edge["delta_progress"] >= 0.0 for edge in route["edges"]))
 
     def test_progress_boundaries_and_approach_delta(self):
@@ -274,9 +298,16 @@ class PhysicalRaceTests(unittest.TestCase):
         route = assembly.routes[0]
         self.assertEqual(route["progress_mode"], "lap_relative")
         self.assertEqual(route["start_t"], 0.0)
+        self.assertEqual(len(route["nodes"]), 4)  # two continuous nodes per lap
+        for entry in route["nodes"]:
+            expected = (
+                (entry["mid_distance_m"] - route["lap_progress_origin_distance_m"])
+                % route["lap_cycle_length_m"]
+            ) / route["lap_cycle_length_m"]
+            self.assertAlmostEqual(entry["progress"], expected)
         self.assertEqual(
-            [round(entry["progress"], 6) for entry in route["nodes"]],
-            [0.125, 0.375, 0.75, 0.125, 0.375, 0.75],
+            [round(entry["progress"], 6) for entry in route["nodes"][:2]],
+            [round(entry["progress"], 6) for entry in route["nodes"][2:]],
         )
 
     def test_offset_start_uses_lap_length_not_complete_race_length(self):
@@ -292,10 +323,16 @@ class PhysicalRaceTests(unittest.TestCase):
         self.assertAlmostEqual(route["total_length_m"], 75.0)
         self.assertAlmostEqual(route["lap_cycle_length_m"], 40.0)
         self.assertAlmostEqual(route["lap_progress_origin_distance_m"], 35.0)
-        self.assertEqual(
-            [round(entry["progress"], 6) for entry in route["nodes"]],
-            [0.1875, 0.375, 0.75, 0.0625, 0.1875, 0.375, 0.75],
-        )
+        # The offset approach and the following lap can share a continuous
+        # physical segment.  Occurrence lengths, not whole-node lengths, drive
+        # the lap-relative progress calculation.
+        self.assertEqual(sum(entry["length_m"] for entry in route["nodes"]), 75.0)
+        for entry in route["nodes"]:
+            expected = (
+                (entry["mid_distance_m"] - route["lap_progress_origin_distance_m"])
+                % route["lap_cycle_length_m"]
+            ) / route["lap_cycle_length_m"]
+            self.assertAlmostEqual(entry["progress"], expected)
 
     def test_repeated_lap_edge_occurrences_are_preserved_on_reverse_edges(self):
         graph = _graph([(0, 1), (1, 2), (2, 0)], lap_indices=[0], starts=[[0.0, 0.0, 0.0]])
@@ -368,7 +405,9 @@ class PhysicalRaceTests(unittest.TestCase):
         self.assertEqual(assembly.routes[0]["counted_lap_counter_crossings"], 1)
         route = assembly.routes[0]
         self.assertEqual(route["progress_mode"], "linear")
-        self.assertEqual([entry["progress"] for entry in route["nodes"]], [0.25, 0.75])
+        # The whole 20 m open track is one final continuous segment.
+        self.assertEqual(len(route["nodes"]), 1)
+        self.assertEqual([entry["progress"] for entry in route["nodes"]], [0.5])
         for entry in route["nodes"]:
             self.assertAlmostEqual(
                 entry["progress"], entry["mid_distance_m"] / route["total_length_m"]

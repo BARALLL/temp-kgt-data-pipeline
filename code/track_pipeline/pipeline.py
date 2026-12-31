@@ -53,9 +53,10 @@ class TrackPipeline:
 
         graph.warnings.extend(subdivision.diagnostics.get("route_mapping_warnings", []))
         sampled_edge_keys = {
-            segment.start_slice.edge.key
+            slice_.edge.key
             for segment, cloud in zip(segments, point_clouds)
             if len(cloud) > 0
+            for slice_ in segment.slices
         }
         empty_edge_keys = sorted(set(graph.race.physical_edges) - sampled_edge_keys)
         assembly = assemble_physical_graph(

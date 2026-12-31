@@ -270,19 +270,22 @@ def validate_track_semantics(directory: str | Path) -> dict:
     if "is_cycle" not in physical or "non_looping" not in race:
         errors.append("graph.json lacks explicit physical/race representations")
     forward = [edge for edge in edges if not edge.get("is_reverse", False)]
-    actual_cycle = _cycle(forward)
+    # Route-local links (notably a partial approach entering a shared segment)
+    # are needed to validate traversals but are not physical terrain edges.
+    physical_forward = [edge for edge in forward if not edge.get("route_only", False)]
+    actual_cycle = _cycle(physical_forward)
     if bool(graph.get("is_cycle")) != actual_cycle or bool(physical.get("is_cycle")) != actual_cycle:
         errors.append(
             f"physical is_cycle mismatch: graph={graph.get('is_cycle')} "
             f"physical={physical.get('is_cycle')} recomputed={actual_cycle}"
         )
     physical_cycle_pairs: set[tuple[int, int]] = set()
-    for edge in forward:
+    for edge in physical_forward:
         source, target = int(edge["source"]), int(edge["target"])
         # An edge is on a directed physical cycle exactly when its target can
         # reach its source through forward terrain links.  Ordinary and
         # route-closing records may share a pair; count that physical pair once.
-        on_cycle = _reachable(forward, target, source)
+        on_cycle = _reachable(physical_forward, target, source)
         if on_cycle:
             physical_cycle_pairs.add((source, target))
         if "physical_is_cycle" in edge and bool(edge["physical_is_cycle"]) != on_cycle:
@@ -659,7 +662,7 @@ def validate_track_semantics(directory: str | Path) -> dict:
                 False,
                 index,
             ))
-        if route.get("is_closed") and len(entries) > 1:
+        if route.get("is_closed") and entries:
             expected.add((
                 route_id,
                 int(entries[-1]["node_id"]),

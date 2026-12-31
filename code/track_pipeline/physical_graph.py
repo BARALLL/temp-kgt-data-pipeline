@@ -24,7 +24,7 @@ from .race import (
     checkpoint_events,
     progress_intervals,
 )
-from .route_enumeration import route_traversal_slices
+from .route_enumeration import route_segment_occurrences, route_traversal_slices
 
 EPS = 1e-8
 
@@ -93,7 +93,6 @@ def _directed_cycle_data(links: list[dict]) -> tuple[bool, int, set[tuple[int, i
         (int(link["source"]), int(link["target"]))
         for link in links
         if components.get(int(link["source"])) == components.get(int(link["target"]))
-        and int(link["source"]) != int(link["target"])
     }
     return True, len(cycle_pairs), cycle_pairs
 
@@ -270,7 +269,22 @@ def _route_records(
             warnings.append(f"route {route.route_id} has no physical nodes")
             continue
         slices = route_traversal_slices(route, graph)
-        lengths = [sum(_slice_length(graph, slice_) for slice_ in segments[node_id].slices) for node_id in ids]
+        generated_ids, occurrences, occurrence_warnings = route_segment_occurrences(
+            graph, route, segments
+        )
+        if generated_ids == list(ids):
+            # Continuous physical segments can be entered or left partway.
+            # Use the exact route-covered portion of each occurrence rather
+            # than charging the whole shared segment to every route/lap.
+            lengths = [float(item["length_m"]) for item in occurrences]
+            warnings.extend(occurrence_warnings)
+        else:
+            # Compatibility for manually assembled legacy inputs whose IDs
+            # were not produced by the continuous physical subdividing stage.
+            lengths = [
+                sum(_slice_length(graph, slice_) for slice_ in segments[node_id].slices)
+                for node_id in ids
+            ]
         total = float(sum(lengths))
         if total <= EPS:
             warnings.append(f"route {route.route_id} has zero physical length")
@@ -352,7 +366,7 @@ def _route_records(
             }
             edge_entries.append(edge_entry)
             edge_lookup[(route.route_id, source["node_id"], target["node_id"], False, occurrence)] = delta
-        if route.is_cycle and len(entries) > 1:
+        if route.is_cycle and entries:
             source, target = entries[-1], entries[0]
             delta = _progress_delta(
                 source["progress"], target["progress"], progress_mode
@@ -487,10 +501,11 @@ def assemble_physical_graph(
     # Physical links are supplied by PhysicalSubdivider.  They include terrain
     # not used by any selected race route, which is essential for full coverage.
     links = list(provisional_links)
-    physical_cycle, physical_cycle_edges, physical_cycle_pairs = _directed_cycle_data(links)
+    physical_links = [link for link in links if not link.get("route_only", False)]
+    physical_cycle, physical_cycle_edges, physical_cycle_pairs = _directed_cycle_data(physical_links)
     outgoing: dict[int, set[int]] = defaultdict(set)
     incoming: dict[int, set[int]] = defaultdict(set)
-    for link in links:
+    for link in physical_links:
         source, target = int(link["source"]), int(link["target"])
         outgoing[source].add(target)
         incoming[target].add(source)
@@ -670,6 +685,8 @@ def assemble_physical_graph(
             "route_occurrences": route_occurrences,
             "reverse_of": reverse_of,
         }
+        if link.get("route_only", False):
+            edge["route_only"] = True
         edges.append(edge)
         return edge["edge_id"]
 
@@ -696,7 +713,7 @@ def assemble_physical_graph(
         "physical": {
             "is_cycle": bool(physical_cycle),
             "cycle_edge_count": int(physical_cycle_edges),
-            "forward_edge_count": len(links),
+            "forward_edge_count": len(physical_links),
             "kmp_edge_count": len(analysis.physical_edges),
             "covered_kmp_edge_count": len(analysis.physical_edges),
             "excluded_kmp_edges": [list(edge.key) for edge in analysis.excluded_edges],

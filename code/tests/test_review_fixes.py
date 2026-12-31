@@ -231,7 +231,11 @@ class ReviewFixTests(unittest.TestCase):
         )
         ordinary = [
             edge for edge in assembly.edges
-            if not edge["is_cycle"] and (edge["source"], edge["target"]) == (3, 0)
+            if not edge["is_cycle"]
+            and {
+                occurrence["route_id"]
+                for occurrence in edge.get("route_occurrences", [])
+            } >= {0, 1}
         ]
         closing = [edge for edge in assembly.edges if edge["is_cycle"]]
         self.assertTrue(ordinary)
