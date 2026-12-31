@@ -1,0 +1,43 @@
+         5236122 function calls (5234750 primitive calls) in 10.572 seconds
+
+   Ordered by: cumulative time
+   List reduced from 417 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.001    0.001   10.987   10.987 pipeline.py:27(compute_track)
+        1    0.067    0.067    9.546    9.546 sampling.py:625(build)
+      416    0.422    0.001    5.941    0.014 sampling.py:520(sample)
+      416    0.098    0.000    3.533    0.008 clipping.py:562(get_result)
+      416    2.838    0.007    3.532    0.008 sampling.py:472(farthest_point_sample_indices)
+      416    0.254    0.001    1.828    0.004 clipping.py:456(_build_clipped_pieces)
+    58516    0.071    0.000    1.463    0.000 clipping.py:493(_piece_key)
+    64941    0.115    0.000    1.401    0.000 {built-in method builtins.sorted}
+    53893    0.801    0.000    1.400    0.000 sampling.py:435(_sample_triangle_positions)
+      416    0.540    0.001    1.254    0.003 clipping.py:156(query)
+   702192    0.476    0.000    0.886    0.000 clipping.py:496(<genexpr>)
+        1    0.011    0.011    0.766    0.766 physical_graph.py:451(assemble_physical_graph)
+   237133    0.749    0.000    0.749    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      416    0.229    0.001    0.671    0.002 sampling.py:86(_fps_buckets)
+   146990    0.127    0.000    0.643    0.000 fromnumeric.py:2589(all)
+   187013    0.257    0.000    0.624    0.000 fromnumeric.py:89(_wrapreduction_any_all)
+        1    0.000    0.000    0.552    0.552 clipping.py:477(__init__)
+        1    0.330    0.330    0.552    0.552 clipping.py:125(__init__)
+    54310    0.367    0.000    0.519    0.000 _shape_base_impl.py:628(column_stack)
+        1    0.104    0.104    0.431    0.431 graph_features.py:104(_assign_item_boxes)
+   529140    0.416    0.000    0.416    0.000 {built-in method builtins.round}
+   108619    0.226    0.000    0.326    0.000 numeric.py:324(full)
+      832    0.003    0.000    0.211    0.000 geometry.py:212(polygon_cells_2d)
+     3744    0.038    0.000    0.188    0.000 geometry_backend.py:23(signed_area_2d)
+    13571    0.012    0.000    0.181    0.000 {method 'min' of 'numpy.ndarray' objects}
+      832    0.012    0.000    0.176    0.000 geometry.py:72(triangulate_polygon_2d)
+    28935    0.095    0.000    0.173    0.000 _linalg.py:2623(norm)
+    13571    0.011    0.000    0.172    0.000 {method 'max' of 'numpy.ndarray' objects}
+   537968    0.171    0.000    0.171    0.000 {method 'append' of 'list' objects}
+    13571    0.006    0.000    0.169    0.000 _methods.py:45(_amin)
+    13571    0.005    0.000    0.161    0.000 _methods.py:41(_amax)
+      416    0.001    0.000    0.141    0.000 canonical.py:184(canonical_frame_for_segment)
+      832    0.004    0.000    0.136    0.000 geometry.py:279(slice_polygon)
+    40023    0.027    0.000    0.135    0.000 fromnumeric.py:2477(any)
+     3328    0.042    0.000    0.130    0.000 geometry_backend.py:36(remove_close_points_2d)
+
+

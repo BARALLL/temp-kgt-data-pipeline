@@ -1,0 +1,38 @@
+         5731167 function calls (5728161 primitive calls) in 8.646 seconds
+
+   Ordered by: internal time
+   List reduced from 421 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      332    1.801    0.005    2.359    0.007 sampling.py:472(farthest_point_sample_indices)
+    47387    0.635    0.000    1.128    0.000 sampling.py:435(_sample_triangle_positions)
+   213741    0.579    0.000    0.579    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+   661056    0.463    0.000    0.807    0.000 clipping.py:496(<genexpr>)
+      332    0.456    0.001    1.070    0.003 clipping.py:156(query)
+   497784    0.349    0.000    0.349    0.000 {built-in method builtins.round}
+      332    0.328    0.001    4.276    0.013 sampling.py:520(sample)
+      672    0.321    0.000    0.330    0.000 physical_graph.py:596(make_edge)
+    47720    0.305    0.000    0.429    0.000 _shape_base_impl.py:628(column_stack)
+   165554    0.211    0.000    0.514    0.000 fromnumeric.py:89(_wrapreduction_any_all)
+      332    0.211    0.001    1.588    0.005 clipping.py:456(_build_clipped_pieces)
+      332    0.194    0.001    0.541    0.002 sampling.py:86(_fps_buckets)
+    95439    0.180    0.000    0.259    0.000 numeric.py:324(full)
+        1    0.161    0.161    0.275    0.275 clipping.py:125(__init__)
+      208    0.134    0.001    0.241    0.001 physical_subdivision.py:60(_cuts)
+   483796    0.132    0.000    0.132    0.000 {method 'append' of 'list' objects}
+   142778    0.111    0.000    0.559    0.000 fromnumeric.py:2589(all)
+    60339    0.097    0.000    1.233    0.000 {built-in method builtins.sorted}
+    30351    0.093    0.000    0.171    0.000 _linalg.py:2623(norm)
+      332    0.078    0.000    2.989    0.009 clipping.py:562(get_result)
+   788241    0.078    0.000    0.078    0.000 models.py:52(key)
+   114408    0.076    0.000    0.076    0.000 {built-in method numpy.asarray}
+        1    0.065    0.065    0.287    0.287 graph_features.py:104(_assign_item_boxes)
+    96442    0.064    0.000    0.064    0.000 {built-in method numpy.empty}
+    55088    0.060    0.000    1.285    0.000 clipping.py:493(_piece_key)
+   143494    0.058    0.000    0.058    0.000 {built-in method numpy.array}
+     2988    0.056    0.000    0.076    0.000 numeric.py:1219(roll)
+        1    0.051    0.051    7.319    7.319 sampling.py:625(build)
+    28974    0.051    0.000    0.051    0.000 models.py:23(center)
+      664    0.047    0.000    0.047    0.000 {method 'argsort' of 'numpy.ndarray' objects}
+
+

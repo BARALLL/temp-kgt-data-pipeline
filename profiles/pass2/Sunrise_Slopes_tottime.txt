@@ -1,0 +1,38 @@
+         5236122 function calls (5234750 primitive calls) in 10.572 seconds
+
+   Ordered by: internal time
+   List reduced from 417 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      416    2.838    0.007    3.532    0.008 sampling.py:472(farthest_point_sample_indices)
+    53893    0.801    0.000    1.400    0.000 sampling.py:435(_sample_triangle_positions)
+   237133    0.749    0.000    0.749    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      416    0.540    0.001    1.254    0.003 clipping.py:156(query)
+   702192    0.476    0.000    0.886    0.000 clipping.py:496(<genexpr>)
+      416    0.422    0.001    5.941    0.014 sampling.py:520(sample)
+   529140    0.416    0.000    0.416    0.000 {built-in method builtins.round}
+    54310    0.367    0.000    0.519    0.000 _shape_base_impl.py:628(column_stack)
+        1    0.330    0.330    0.552    0.552 clipping.py:125(__init__)
+   187013    0.257    0.000    0.624    0.000 fromnumeric.py:89(_wrapreduction_any_all)
+      416    0.254    0.001    1.828    0.004 clipping.py:456(_build_clipped_pieces)
+      416    0.229    0.001    0.671    0.002 sampling.py:86(_fps_buckets)
+   108619    0.226    0.000    0.326    0.000 numeric.py:324(full)
+   537968    0.171    0.000    0.171    0.000 {method 'append' of 'list' objects}
+   146990    0.127    0.000    0.643    0.000 fromnumeric.py:2589(all)
+    64941    0.115    0.000    1.401    0.000 {built-in method builtins.sorted}
+        1    0.104    0.104    0.431    0.431 graph_features.py:104(_assign_item_boxes)
+      416    0.098    0.000    3.533    0.008 clipping.py:562(get_result)
+   123433    0.095    0.000    0.095    0.000 {built-in method numpy.asarray}
+    28935    0.095    0.000    0.173    0.000 _linalg.py:2623(norm)
+   109874    0.080    0.000    0.080    0.000 {built-in method numpy.empty}
+     3744    0.079    0.000    0.106    0.000 numeric.py:1219(roll)
+   163348    0.072    0.000    0.072    0.000 {built-in method numpy.array}
+    58516    0.071    0.000    1.463    0.000 clipping.py:493(_piece_key)
+        1    0.067    0.067    9.546    9.546 sampling.py:625(build)
+      832    0.058    0.000    0.058    0.000 {method 'argsort' of 'numpy.ndarray' objects}
+   211132    0.055    0.000    0.055    0.000 {method 'items' of 'dict' objects}
+    35766    0.052    0.000    0.052    0.000 {method 'astype' of 'numpy.ndarray' objects}
+    19539    0.048    0.000    0.121    0.000 fromnumeric.py:69(_wrapreduction)
+     3328    0.042    0.000    0.130    0.000 geometry_backend.py:36(remove_close_points_2d)
+
+
