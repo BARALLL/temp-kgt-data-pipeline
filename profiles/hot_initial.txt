@@ -1,0 +1,165 @@
+=== Lava_Rampage: compute_track 6.30s, segments=34, points=69,632
+         5089957 function calls (5072391 primitive calls) in 6.249 seconds
+
+   Ordered by: cumulative time
+   List reduced from 2484 to 22 due to restriction <22>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    6.298    6.298 pipeline.py:27(compute_track)
+        1    0.009    0.009    6.212    6.212 sampling.py:294(build)
+       34    0.077    0.002    4.172    0.123 clipping.py:199(get_result)
+    15142    0.129    0.000    2.087    0.000 clipping.py:73(clip_triangle_to_prism)
+       34    0.039    0.001    2.032    0.060 sampling.py:189(sample)
+       34    0.969    0.029    1.808    0.053 sampling.py:152(farthest_point_sample_indices)
+    32515    0.482    0.000    1.509    0.000 clipping.py:27(_clip_halfplane)
+    15055    0.107    0.000    1.143    0.000 geometry.py:315(triangle_areas_3d)
+    15129    0.284    0.000    0.910    0.000 numeric.py:1556(cross)
+    30524    0.209    0.000    0.903    0.000 geometry_backend.py:23(signed_area_2d)
+        1    0.000    0.000    0.827    0.827 dispatcher.py:342(_compile_for_args)
+        1    0.000    0.000    0.790    0.790 dispatcher.py:860(compile)
+        1    0.000    0.000    0.790    0.790 caching.py:713(load_overload)
+    251/1    0.000    0.000    0.771    0.771 base.py:261(refresh)
+       30    0.001    0.000    0.703    0.023 __init__.py:1(<module>)
+   122722    0.361    0.000    0.653    0.000 _linalg.py:2623(norm)
+     4661    0.030    0.000    0.642    0.000 geometry.py:323(triangulate_convex_polygon_3d)
+      251    0.004    0.000    0.640    0.003 cpu.py:97(load_additional_registries)
+5378/5041    0.007    0.000    0.592    0.000 <frozen importlib._bootstrap>:1407(_handle_fromlist)
+   248/53    0.002    0.000    0.585    0.011 <frozen importlib._bootstrap>:1358(_find_and_load)
+   234/42    0.002    0.000    0.583    0.014 <frozen importlib._bootstrap>:1306(_find_and_load_unlocked)
+   230/42    0.001    0.000    0.579    0.014 <frozen importlib._bootstrap>:911(_load_unlocked)
+
+
+--- tottime ---
+         5089957 function calls (5072391 primitive calls) in 6.249 seconds
+
+   Ordered by: internal time
+   List reduced from 2484 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       34    0.969    0.029    1.808    0.053 sampling.py:152(farthest_point_sample_indices)
+    32515    0.482    0.000    1.509    0.000 clipping.py:27(_clip_halfplane)
+   122722    0.361    0.000    0.653    0.000 _linalg.py:2623(norm)
+    30524    0.358    0.000    0.497    0.000 numeric.py:1219(roll)
+    15129    0.284    0.000    0.910    0.000 numeric.py:1556(cross)
+   121298    0.284    0.000    0.443    0.000 numeric.py:1420(normalize_axis_tuple)
+   202954    0.274    0.000    0.274    0.000 clipping.py:23(_cross_xz)
+    30524    0.209    0.000    0.903    0.000 geometry_backend.py:23(signed_area_2d)
+    45387    0.155    0.000    0.563    0.000 numeric.py:1482(moveaxis)
+    67133    0.134    0.000    0.134    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+    15142    0.129    0.000    2.087    0.000 clipping.py:73(clip_triangle_to_prism)
+   107667    0.115    0.000    0.115    0.000 {method 'dot' of 'numpy.ndarray' objects}
+    15055    0.107    0.000    1.143    0.000 geometry.py:315(triangle_areas_3d)
+612770/610935    0.097    0.000    0.097    0.000 {built-in method builtins.len}
+       19    0.094    0.005    0.094    0.005 {built-in method _imp.create_dynamic}
+
+
+=== Comet_Starway: compute_track 14.43s, segments=114, points=233,472
+         10444330 function calls (10443782 primitive calls) in 14.306 seconds
+
+   Ordered by: cumulative time
+   List reduced from 410 to 22 due to restriction <22>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000   14.432   14.432 pipeline.py:27(compute_track)
+        1    0.028    0.028   14.145   14.145 sampling.py:294(build)
+      114    0.199    0.002   10.258    0.090 clipping.py:199(get_result)
+    32700    0.301    0.000    4.953    0.000 clipping.py:73(clip_triangle_to_prism)
+      114    0.104    0.001    3.858    0.034 sampling.py:189(sample)
+    71595    1.160    0.000    3.623    0.000 clipping.py:27(_clip_halfplane)
+      114    3.270    0.029    3.271    0.029 sampling.py:152(farthest_point_sample_indices)
+    37739    0.280    0.000    2.979    0.000 geometry.py:315(triangle_areas_3d)
+    37973    0.746    0.000    2.369    0.000 numeric.py:1556(cross)
+    66198    0.486    0.000    2.097    0.000 geometry_backend.py:23(signed_area_2d)
+    11840    0.081    0.000    1.678    0.000 geometry.py:323(triangulate_convex_polygon_3d)
+   285453    0.895    0.000    1.617    0.000 _linalg.py:2623(norm)
+   113919    0.395    0.000    1.459    0.000 numeric.py:1482(moveaxis)
+    66198    0.835    0.000    1.149    0.000 numeric.py:1219(roll)
+   294036    0.717    0.000    1.118    0.000 numeric.py:1420(normalize_axis_tuple)
+   448222    0.633    0.000    0.633    0.000 clipping.py:23(_cross_xz)
+   133484    0.103    0.000    0.520    0.000 {built-in method builtins.sorted}
+    18812    0.026    0.000    0.481    0.000 clipping.py:193(_piece_key)
+    66198    0.095    0.000    0.407    0.000 fromnumeric.py:2338(sum)
+    16370    0.189    0.000    0.343    0.000 sampling.py:139(_sample_triangle_positions)
+   156709    0.336    0.000    0.336    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      114    0.133    0.001    0.315    0.003 clipping.py:149(query)
+
+
+--- tottime ---
+         10444330 function calls (10443782 primitive calls) in 14.306 seconds
+
+   Ordered by: internal time
+   List reduced from 410 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      114    3.270    0.029    3.271    0.029 sampling.py:152(farthest_point_sample_indices)
+    71595    1.160    0.000    3.623    0.000 clipping.py:27(_clip_halfplane)
+   285453    0.895    0.000    1.617    0.000 _linalg.py:2623(norm)
+    66198    0.835    0.000    1.149    0.000 numeric.py:1219(roll)
+    37973    0.746    0.000    2.369    0.000 numeric.py:1556(cross)
+   294036    0.717    0.000    1.118    0.000 numeric.py:1420(normalize_axis_tuple)
+   448222    0.633    0.000    0.633    0.000 clipping.py:23(_cross_xz)
+    66198    0.486    0.000    2.097    0.000 geometry_backend.py:23(signed_area_2d)
+   113919    0.395    0.000    1.459    0.000 numeric.py:1482(moveaxis)
+   156709    0.336    0.000    0.336    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+    32700    0.301    0.000    4.953    0.000 clipping.py:73(clip_triangle_to_prism)
+    37739    0.280    0.000    2.979    0.000 geometry.py:315(triangle_areas_3d)
+   247714    0.280    0.000    0.280    0.000 {method 'dot' of 'numpy.ndarray' objects}
+   826005    0.227    0.000    0.227    0.000 {built-in method numpy.asarray}
+  1301189    0.212    0.000    0.213    0.000 {built-in method builtins.len}
+
+
+=== Sunrise_Slopes: compute_track 49.06s, segments=416, points=851,968
+         34853940 function calls (34852570 primitive calls) in 48.673 seconds
+
+   Ordered by: cumulative time
+   List reduced from 406 to 22 due to restriction <22>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.001    0.001   49.060   49.060 pipeline.py:27(compute_track)
+        1    0.088    0.088   47.867   47.867 sampling.py:294(build)
+      416    0.636    0.002   33.692    0.081 clipping.py:199(get_result)
+   112248    1.028    0.000   16.811    0.000 clipping.py:73(clip_triangle_to_prism)
+      416    0.380    0.001   14.084    0.034 sampling.py:189(sample)
+   251592    3.921    0.000   12.299    0.000 clipping.py:27(_clip_halfplane)
+      416   12.017    0.029   12.020    0.029 sampling.py:152(farthest_point_sample_indices)
+   117449    0.869    0.000    9.269    0.000 geometry.py:315(triangle_areas_3d)
+   118287    2.311    0.000    7.394    0.000 numeric.py:1556(cross)
+   227408    1.643    0.000    7.082    0.000 geometry_backend.py:23(signed_area_2d)
+   977222    2.994    0.000    5.401    0.000 _linalg.py:2623(norm)
+    37792    0.247    0.000    5.208    0.000 geometry.py:323(triangulate_convex_polygon_3d)
+   354861    1.251    0.000    4.576    0.000 numeric.py:1482(moveaxis)
+   227408    2.804    0.000    3.878    0.000 numeric.py:1219(roll)
+   937130    2.297    0.000    3.572    0.000 numeric.py:1420(normalize_axis_tuple)
+  1569606    2.169    0.000    2.169    0.000 clipping.py:23(_cross_xz)
+   416037    0.324    0.000    1.612    0.000 {built-in method builtins.sorted}
+    58516    0.081    0.000    1.491    0.000 clipping.py:193(_piece_key)
+   227408    0.322    0.000    1.377    0.000 fromnumeric.py:2338(sum)
+    53893    0.667    0.000    1.199    0.000 sampling.py:139(_sample_triangle_positions)
+   551937    1.146    0.000    1.146    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+   243203    0.438    0.000    1.057    0.000 fromnumeric.py:69(_wrapreduction)
+
+
+--- tottime ---
+         34853940 function calls (34852570 primitive calls) in 48.673 seconds
+
+   Ordered by: internal time
+   List reduced from 406 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      416   12.017    0.029   12.020    0.029 sampling.py:152(farthest_point_sample_indices)
+   251592    3.921    0.000   12.299    0.000 clipping.py:27(_clip_halfplane)
+   977222    2.994    0.000    5.401    0.000 _linalg.py:2623(norm)
+   227408    2.804    0.000    3.878    0.000 numeric.py:1219(roll)
+   118287    2.311    0.000    7.394    0.000 numeric.py:1556(cross)
+   937130    2.297    0.000    3.572    0.000 numeric.py:1420(normalize_axis_tuple)
+  1569606    2.169    0.000    2.169    0.000 clipping.py:23(_cross_xz)
+   227408    1.643    0.000    7.082    0.000 geometry_backend.py:23(signed_area_2d)
+   354861    1.251    0.000    4.576    0.000 numeric.py:1482(moveaxis)
+   551937    1.146    0.000    1.146    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+   112248    1.028    0.000   16.811    0.000 clipping.py:73(clip_triangle_to_prism)
+   859773    0.945    0.000    0.945    0.000 {method 'dot' of 'numpy.ndarray' objects}
+   117449    0.869    0.000    9.269    0.000 geometry.py:315(triangle_areas_3d)
+  2785864    0.740    0.000    0.740    0.000 {built-in method numpy.asarray}
+  4243894    0.683    0.000    0.685    0.000 {built-in method builtins.len}
+
+
