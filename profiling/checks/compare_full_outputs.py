@@ -4,7 +4,7 @@
 Path-valued metadata is ignored only for the known keys output_dir,
 output_root and statistics_root; all numerical and structural data is compared
 exactly (NaNs compare equal).  Usage:
-    PYTHONPATH=code:. python3 profiles/compare_full_outputs.py OLD_ROOT NEW_ROOT
+    PYTHONPATH=code:. python3 profiling/checks/compare_full_outputs.py OLD_ROOT NEW_ROOT
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "code"))
 from verify_optimizations import _numeric_array_equal
 

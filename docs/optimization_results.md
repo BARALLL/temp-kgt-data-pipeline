@@ -58,13 +58,13 @@ export TRACK_PIPELINE_CLIP=legacy  # reference
 
 | Check | Result |
 |---|---|
-| Unit/regression suite | **86 tests run: OK (1 existing skip)** (`profiles/unit_tests_final.log`) |
-| Real FPS inputs | **4,131 calls captured; 8,262 fused/pruned comparisons; 0 mismatches** (`profiles/fps_only_final.log`) |
-| Randomized FPS equivalence | **1,640 cases × 3 optimized selections; 0 mismatches** (`profiles/fps_random_equivalence.log`) |
-| Randomized clipping equivalence | **2,400 scalar/Numba kernel comparisons; 0 failures** (`profiles/clip_random_equivalence.log`) |
-| Full 26-track in-memory + serialized comparison | **26 exact, 0 failed; maximum clipping/point differences 0** (`profiles/verify_26_exact.log`) |
-| Fresh complete legacy vs optimized output roots | **0 differences** (`profiles/full_output_comparison.log`) |
-| Original 26 track directories vs fresh legacy and optimized outputs | **0 differences in both comparisons** (`profiles/original_track_data_comparison.log`) |
+| Unit/regression suite | **86 tests run: OK (1 existing skip)** (`profiling/results/unit_tests_final.log`) |
+| Real FPS inputs | **4,131 calls captured; 8,262 fused/pruned comparisons; 0 mismatches** (`profiling/results/fps_only_final.log`) |
+| Randomized FPS equivalence | **1,640 cases × 3 optimized selections; 0 mismatches** (`profiling/results/fps_random_equivalence.log`) |
+| Randomized clipping equivalence | **2,400 scalar/Numba kernel comparisons; 0 failures** (`profiling/results/clip_random_equivalence.log`) |
+| Full 26-track in-memory + serialized comparison | **26 exact, 0 failed; maximum clipping/point differences 0** (`profiling/results/verify_26_exact.log`) |
+| Fresh complete legacy vs optimized output roots | **0 differences** (`profiling/results/full_output_comparison.log`) |
+| Original 26 track directories vs fresh legacy and optimized outputs | **0 differences in both comparisons** (`profiling/results/original_track_data_comparison.log`) |
 | Full pipeline summaries | Both runs: **26 tracks, 8,462,611 points, `errors: []`** |
 
 The exact comparison defaults to `atol=0`; NaNs compare equal.  Output-path fields such as `output_dir`, `statistics_root`, and `segments_file` are the only metadata excluded when comparing different output roots.  The original baseline's root `normalization.json` was overwritten by an earlier one-track profiling invocation, so the clean complete-root comparison uses the freshly generated legacy root; all original per-track data directories were also compared directly and matched.
@@ -91,7 +91,7 @@ Instrumented phase totals over the same five-track mean:
 | Clipping | 64.347 | 6.513 | 9.88× |
 | FPS | 27.207 | 6.584 | 4.13× |
 
-Raw rows are in `profiles/optimized_benchmark.json`; the reproducible driver is `profiles/benchmark_optimized.py`.
+Raw rows are in `profiling/results/optimized_benchmark.json`; the reproducible driver is `profiling/kernels/benchmark_optimized.py`.
 
 ### Complete 26-track CLI runs
 
@@ -103,7 +103,7 @@ Both complete runs used `--workers 2`, the original target/configuration flags, 
 | Optimized | **83.8 s** |
 | **Wall-clock speedup** | **3.06×** |
 
-These wall times include compression and normalization, so they are lower than the sequential compute-only speedup.  Timing evidence is in `profiles/full_run_timings.json`; logs are `profiles/full_legacy.log` and `profiles/full_optimized.log`.
+These wall times include compression and normalization, so they are lower than the sequential compute-only speedup.  Timing evidence is in `profiling/results/full_run_timings.json`; logs are `profiling/results/full_legacy.log` and `profiling/results/full_optimized.log`.
 
 ## Reproduction
 
@@ -122,7 +122,7 @@ python3 code/verify_optimizations.py --all \
 python3 code/verify_optimizations.py --fps-only
 
 # Warmed representative benchmark
-python3 profiles/benchmark_optimized.py --repeat 2
+python3 profiling/kernels/benchmark_optimized.py --repeat 2
 ```
 
 To reproduce the complete optimized output:
@@ -145,7 +145,7 @@ The final optimized dataset is available at `output/pipeline_output_optimized_26
 - `code/track_pipeline/clipping.py` — legacy reference plus scalar/Numba clipping.
 - `code/verify_optimizations.py` — exact equivalence harness.
 - `code/tests/test_optimized_kernels.py` — regression tests for both optimized paths.
-- `profiles/verify_26_exact.log`, `profiles/fps_only_final.log` — full exactness results.
-- `profiles/optimized_benchmark.json`, `profiles/full_run_timings.json` — performance data.
-- `profiles/full_output_comparison.log`, `profiles/original_track_data_comparison.log` — complete-output comparisons.
-- `pipeline_performance_review.md` — original in-depth profiling baseline and approach survey.
+- `profiling/results/verify_26_exact.log`, `profiling/results/fps_only_final.log` — full exactness results.
+- `profiling/results/optimized_benchmark.json`, `profiling/results/full_run_timings.json` — performance data.
+- `profiling/results/full_output_comparison.log`, `profiling/results/original_track_data_comparison.log` — complete-output comparisons.
+- `docs/pipeline_performance_review.md` — original in-depth profiling baseline and approach survey.

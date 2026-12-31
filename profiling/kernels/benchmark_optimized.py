@@ -2,8 +2,8 @@
 """Measure legacy vs optimized compute_track on real tracks, with exact checks.
 
 Run from /home/user with:
-    PYTHONPATH=code:. python3 profiles/benchmark_optimized.py --repeat 2
-The script writes profiles/optimized_benchmark.json and prints a table.
+    PYTHONPATH=code:. python3 profiling/kernels/benchmark_optimized.py --repeat 2
+The script writes profiling/results/optimized_benchmark.json and prints a table.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "code"))
 
 from track_pipeline import clipping as mc
@@ -92,7 +92,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tracks", nargs="*", default=TRACKS)
     parser.add_argument("--repeat", type=int, default=1)
-    parser.add_argument("--output", default=str(ROOT / "profiles" / "optimized_benchmark.json"))
+    parser.add_argument("--output", default=str(ROOT / "profiling" / "results" / "optimized_benchmark.json"))
     args = parser.parse_args(argv)
     if args.repeat < 1:
         parser.error("--repeat must be positive")

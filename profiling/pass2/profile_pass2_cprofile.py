@@ -19,7 +19,7 @@ os.environ['TRACK_PIPELINE_FPS'] = 'auto'
 from track_pipeline.config import PipelineConfig
 from track_pipeline.pipeline import TrackPipeline
 
-OUT = ROOT / 'profiles' / 'pass2'
+OUT = ROOT / 'profiling' / 'results' / 'pass2'
 OUT.mkdir(parents=True, exist_ok=True)
 records = {
     Path(json.loads(line)['source']).stem: json.loads(line)

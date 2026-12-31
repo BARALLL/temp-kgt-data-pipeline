@@ -3,7 +3,7 @@ import sys, time, json
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, '/home/user/code')
-sys.path.insert(0, '/home/user/profiles')
+sys.path.insert(0, '/home/user/profiling/kernels')
 from track_pipeline.config import PipelineConfig
 from track_pipeline.pipeline import TrackPipeline
 import track_pipeline.sampling as ms

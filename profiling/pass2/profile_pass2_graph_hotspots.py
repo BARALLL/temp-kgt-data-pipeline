@@ -22,7 +22,7 @@ from track_pipeline.config import PipelineConfig
 from track_pipeline.graph_features import _point_in_cell_2d
 from track_pipeline.pipeline import TrackPipeline
 
-OUT = ROOT / 'profiles' / 'pass2'
+OUT = ROOT / 'profiling' / 'results' / 'pass2'
 records = {
     Path(json.loads(line)['source']).stem: json.loads(line)
     for line in (ROOT / 'inputs' / 'out_26.jsonl').read_text().splitlines()

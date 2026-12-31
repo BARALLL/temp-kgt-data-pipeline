@@ -76,7 +76,7 @@ for i, track in enumerate(sorted(records), 1):
           f"clip={T['clipping.get_result'][1]:6.2f}s fps={T['sampling.fps'][1]:6.2f}s "
           f"assemble={T['physical_graph.assemble'][1]:5.2f}s", flush=True)
 
-Path('/home/user/profiles/phase_timings.json').write_text(json.dumps(results, indent=2))
+Path('/home/user/profiling/results/phase_timings.json').write_text(json.dumps(results, indent=2))
 
 # Normalize pass on the existing full certified-equivalent output root
 root = Path('/home/user/output/pipeline_output_physical_26_next')
@@ -87,7 +87,7 @@ t0 = time.perf_counter()
 ndoc = apply_normalization(root, stats, track_names=None, statistics_root=root, statistics_tracks=stat_tracks)
 t_norm = time.perf_counter() - t0
 summary = {'normalization_stats': t_stats, 'normalization_apply': t_norm}
-Path('/home/user/profiles/normalization_timings.json').write_text(json.dumps(summary, indent=2))
+Path('/home/user/profiling/results/normalization_timings.json').write_text(json.dumps(summary, indent=2))
 print('NORMALIZATION', summary, flush=True)
 
 # Totals

@@ -24,7 +24,7 @@ from track_pipeline.normalization_stats import compute_normalization_stats
 from track_pipeline.pipeline import TrackPipeline
 from track_pipeline.writer import DatasetWriter
 
-OUT = ROOT / 'profiles' / 'pass2'
+OUT = ROOT / 'profiling' / 'results' / 'pass2'
 OUT.mkdir(parents=True, exist_ok=True)
 TMP = ROOT / 'profile_pass2_io_tmp'
 if TMP.exists():

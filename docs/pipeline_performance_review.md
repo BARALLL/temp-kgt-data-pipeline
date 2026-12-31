@@ -1,6 +1,6 @@
 # Track data pipeline — in-depth performance review
 
-> **Update:** the optimized implementations and final validation results are documented in `optimization_results.md`. This document is the pre-optimization profiling baseline and approach survey.
+> **Update:** the optimized implementations and final validation results are documented in `docs/optimization_results.md`. This document is the pre-optimization profiling baseline and approach survey.
 
 **Date:** 2026-12-31
 **Scope:** `code/track_pipeline` on the 26-track dataset in `inputs/szs` using the exact configuration of the completed run (`--target-length 36 --canonical-origin segment_centroid --primary-checkpoint nearest --normalization uniform --reverse-edges`, `units_per_meter=100`, `sample_density_per_m2=100`, `max_points=2048`, `fps_candidate_cap=4096`).
@@ -34,12 +34,12 @@ Projected full-dataset runtime after these two changes: **~160–190 s compute**
 
 ## 2. Method and instrumentation
 
-1. **Coarse phase timing** (`profile_phases.py`): light `time.perf_counter()` wrappers around `PointCloudBuilder.build`, `SliceClipper.get_result`, `PointCloudSampler.sample`, `farthest_point_sample_indices`, `_sample_triangle_positions`, `PhysicalSubdivider.subdivide`, `DatasetWriter.write`; all 26 tracks sequentially, each written to a scratch directory and deleted. No `cProfile` in the headline numbers because it inflates small NumPy calls by 1.5–2×.
-2. **Leaf-level timing** (`profile_leaves.py`): additional wrappers on `_clip_halfplane`, `clip_triangle_to_prism`, `signed_area_2d`, `triangulate_convex_polygon_3d`, `triangle_areas_3d`, `_piece_key`, `TriangleSpatialIndex.query`, `polygon_cells_2d`, `assemble_physical_graph`, and the KCL/KMP/race stages; run on `Comet_Starway`, `Sunrise_Slopes`, `Marble_Towers`.
-3. **`cProfile` / `pstats`** (`profile_hot.py`, `bench_io.py`): call-count and cumulative-time attribution for the three tracks above plus writer and normalization. Caveat: Numba JIT native code is not visible to `cProfile`; its time shows up as `tottime` in the Python caller `farthest_point_sample_indices`, which is why that function has ~3.3 s `tottime` and no children.
-4. **Microbenchmarks with equivalence checks** (`profiles/bench_fps.py`, `bench_fps2.py`, `bench_clip.py`, `bench_clip_exact.py`, `bench_combined.py`): alternative implementations run on real candidates/slices, with index/point-cloud equality verified against the original.
+1. **Coarse phase timing** (`profiling/pass1/profile_phases.py`): light `time.perf_counter()` wrappers around `PointCloudBuilder.build`, `SliceClipper.get_result`, `PointCloudSampler.sample`, `farthest_point_sample_indices`, `_sample_triangle_positions`, `PhysicalSubdivider.subdivide`, `DatasetWriter.write`; all 26 tracks sequentially, each written to a scratch directory and deleted. No `cProfile` in the headline numbers because it inflates small NumPy calls by 1.5–2×.
+2. **Leaf-level timing** (`profiling/pass1/profile_leaves.py`): additional wrappers on `_clip_halfplane`, `clip_triangle_to_prism`, `signed_area_2d`, `triangulate_convex_polygon_3d`, `triangle_areas_3d`, `_piece_key`, `TriangleSpatialIndex.query`, `polygon_cells_2d`, `assemble_physical_graph`, and the KCL/KMP/race stages; run on `Comet_Starway`, `Sunrise_Slopes`, `Marble_Towers`.
+3. **`cProfile` / `pstats`** (`profiling/pass1/profile_hot.py`, `profiling/kernels/bench_io.py`): call-count and cumulative-time attribution for the three tracks above plus writer and normalization. Caveat: Numba JIT native code is not visible to `cProfile`; its time shows up as `tottime` in the Python caller `farthest_point_sample_indices`, which is why that function has ~3.3 s `tottime` and no children.
+4. **Microbenchmarks with equivalence checks** (`profiling/kernels/bench_fps.py`, `bench_fps2.py`, `bench_clip.py`, `bench_clip_exact.py`, `bench_combined.py`): alternative implementations run on real candidates/slices, with index/point-cloud equality verified against the original.
 
-Reproduction command for the main timing sweep: `cd /home/user && python3 profile_phases.py`.
+Reproduction command for the main timing sweep: `cd /home/user && python3 profiling/pass1/profile_phases.py`.
 
 ---
 
@@ -133,7 +133,7 @@ Specific waste:
 
 ### 4.3 Measured prototype and equivalence
 
-`profiles/bench_clip.py` replaces the inner loop with:
+`profiling/kernels/bench_clip.py` replaces the inner loop with:
 - cell orientation and edge `(ax, az, ex, ez, 1/edge_len, edge_len)` precomputed **once per slice**;
 - scalar-float Sutherland–Hodgman (`math.hypot`, `math.dist`) instead of NumPy array ops;
 - scalar cross-product area (`math.sqrt`) instead of `triangle_areas_3d(piece[None,...])`;
@@ -233,11 +233,11 @@ The docstring/documentation should warn that `sample_density_per_m2=100` is effe
 
 | File | Contents |
 |---|---|
-| `profiles/phase_timings.json`, `profiles/phases.log` | 26-track wall-clock phase timings |
-| `profiles/leaf_timings.json`, `profiles/leaves.log` | Leaf-level timings and call counts for 3 representative tracks |
-| `profiles/*.prof`, `profiles/hot_initial.txt` | `cProfile` dumps and reports |
-| `profiles/normalization_timings.json` | Normalization stats/apply timings |
-| `profile_phases.py`, `profile_leaves.py`, `profile_hot.py`, `bench_io.py` | Instrumentation harnesses |
-| `profiles/bench_fps.py`, `bench_fps2.py`, `bench_clip.py`, `bench_clip_exact.py`, `bench_combined.py` | Optimization prototypes and equivalence checks |
+| `profiling/results/phase_timings.json`, `profiling/results/phases.log` | 26-track wall-clock phase timings |
+| `profiling/results/leaf_timings.json`, `profiling/results/leaves.log` | Leaf-level timings and call counts for 3 representative tracks |
+| `profiling/results/*.prof`, `profiling/results/hot_initial.txt` | `cProfile` dumps and reports |
+| `profiling/results/normalization_timings.json` | Normalization stats/apply timings |
+| `profiling/pass1/profile_phases.py`, `profiling/pass1/profile_leaves.py`, `profiling/pass1/profile_hot.py`, `profiling/kernels/bench_io.py` | Instrumentation harnesses |
+| `profiling/kernels/bench_fps.py`, `bench_fps2.py`, `bench_clip.py`, `bench_clip_exact.py`, `bench_combined.py` | Optimization prototypes and equivalence checks |
 
-No files under `code/` were modified by this review; the prototypes live in `profiles/` and `bench_*.py` only.
+No files under `code/` were modified by this review; the prototypes live in `profiling/results/` and `bench_*.py` only.

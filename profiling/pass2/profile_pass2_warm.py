@@ -22,7 +22,7 @@ import track_pipeline.sampling as m_sampling
 from track_pipeline.config import PipelineConfig
 from track_pipeline.pipeline import TrackPipeline
 
-OUT = ROOT / 'profiles' / 'pass2'
+OUT = ROOT / 'profiling' / 'results' / 'pass2'
 OUT.mkdir(parents=True, exist_ok=True)
 T = defaultdict(lambda: [0, 0.0])
 

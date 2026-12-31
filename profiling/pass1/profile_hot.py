@@ -20,7 +20,7 @@ for track in sys.argv[1:]:
     result = pipe.compute_track(track, kcl, rec)
     pr.disable()
     t1 = time.perf_counter()
-    pr.dump_stats(f'/home/user/profiles/{track}.prof')
+    pr.dump_stats(f'/home/user/profiling/results/{track}.prof')
     print(f'=== {track}: compute_track {t1-t0:.2f}s, segments={len(result.segments)}, '
           f'points={sum(len(c) for c in result.point_clouds):,}', flush=True)
     st = pstats.Stats(pr)

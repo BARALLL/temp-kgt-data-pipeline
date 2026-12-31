@@ -1,6 +1,6 @@
 """Low-overhead second-pass phase profile for the optimized 26-track pipeline.
 
-Writes only to profiles/pass2 and a disposable profile_pass2_tmp directory.
+Writes only to profiling/results/pass2 and a disposable profile_pass2_tmp directory.
 The headline compute/write numbers use ordinary wall timers, not cProfile.
 """
 from __future__ import annotations
@@ -32,7 +32,7 @@ from track_pipeline.normalization_stats import compute_normalization_stats
 from track_pipeline.pipeline import TrackPipeline
 from track_pipeline.writer import DatasetWriter
 
-OUT = ROOT / 'profiles' / 'pass2'
+OUT = ROOT / 'profiling' / 'results' / 'pass2'
 OUT.mkdir(parents=True, exist_ok=True)
 TMP = ROOT / 'profile_pass2_tmp'
 if TMP.exists():

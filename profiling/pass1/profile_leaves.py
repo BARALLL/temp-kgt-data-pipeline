@@ -83,4 +83,4 @@ for track in sys.argv[1:]:
                   'points': n_points, 'clipper_stats': cs,
                   'phases': {k: {'calls': v[0], 'sec': v[1]} for k, v in T.items()}}
     del result
-Path('/home/user/profiles/leaf_timings.json').write_text(json.dumps(out, indent=2))
+Path('/home/user/profiling/results/leaf_timings.json').write_text(json.dumps(out, indent=2))

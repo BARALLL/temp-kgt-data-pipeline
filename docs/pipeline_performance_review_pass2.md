@@ -26,7 +26,7 @@ The most important new findings are:
 5. **Graph assembly has a concrete track-specific hotspot.** Warm assembly totaled **4.626 s**. On Starry_Cityscape, the exact census found **7,984,980 route-lookup entry scans** caused by repeated full-dictionary scans in `make_edge`.
 6. **I/O is now a first-class remaining cost.** Sampled writer profiles show zlib compression consuming **63.3–76.7%** of profiled writer wall time. Normalization rereads and recompresses the arrays rather than only rewriting the normalized field.
 
-A fresh regression run after the profiling work completed with **86 tests run: OK, 1 skipped** (`profiles/pass2/unit_tests_final.log`). The earlier exactness certification remains documented in `optimization_results.md`; this pass did not alter the production kernels.
+A fresh regression run after the profiling work completed with **86 tests run: OK, 1 skipped** (`profiling/results/pass2/unit_tests_final.log`). The earlier exactness certification remains documented in `docs/optimization_results.md`; this pass did not alter the production kernels.
 
 ## 2. Method, configuration, and timing rules
 
@@ -38,22 +38,22 @@ The measured configuration is the completed run's configuration: target length *
 
 | Artifact | Purpose | Timing status |
 |---|---|---|
-| `profiles/pass2/warm_phase_timings.json` | All 26 tracks, compute only, including assembly through the pipeline alias | Headline warm wall timings; low-overhead inclusive timers. |
-| `profiles/pass2/phase_timings.json` | All 26 tracks, compute plus writer and scratch normalization | Inclusive phase timings. Its assembly wrapper omitted assembly because `pipeline.py` uses an imported alias; do not use its assembly total. |
-| `profiles/pass2/clip_all_timings.json` | All 26 tracks, clipping/FPS components and piece census | Separate component run; its compute total was **82.298 s**, not the headline 86.896 s run. |
-| `profiles/pass2/focused_timings.json` | Five representative tracks without per-piece timers | Warm focused wall timings and inclusive phase attribution. |
-| `profiles/pass2/leaf_timings.json` | Five tracks with additional per-piece timers | Useful for leaf attribution; nested/instrumented totals are not headline wall times. |
-| `profiles/pass2/*.prof`, `*_cumulative.txt`, `*_tottime.txt` | cProfile for Starry_Cityscape, Sunrise_Slopes, and Toad_Temple | Profiler-inflated attribution; native Numba time is not a separate cProfile child. |
-| `profiles/pass2/io_timings.json` and writer/normalization profiles | Three writer examples and one normalization example | cProfile-inflated I/O attribution. |
-| `profiles/pass2/graph_hotspots.json` | Three graph assemblies, direct component timings, and exact lookup-scan census | Read-only scratch harness; direct and cProfile runs are separate. |
-| `profiles/pass2/output_scale.json` | Output and array-size census of the retained optimized dataset | Read-only inspection of the certified output root. |
+| `profiling/results/pass2/warm_phase_timings.json` | All 26 tracks, compute only, including assembly through the pipeline alias | Headline warm wall timings; low-overhead inclusive timers. |
+| `profiling/results/pass2/phase_timings.json` | All 26 tracks, compute plus writer and scratch normalization | Inclusive phase timings. Its assembly wrapper omitted assembly because `pipeline.py` uses an imported alias; do not use its assembly total. |
+| `profiling/results/pass2/clip_all_timings.json` | All 26 tracks, clipping/FPS components and piece census | Separate component run; its compute total was **82.298 s**, not the headline 86.896 s run. |
+| `profiling/results/pass2/focused_timings.json` | Five representative tracks without per-piece timers | Warm focused wall timings and inclusive phase attribution. |
+| `profiling/results/pass2/leaf_timings.json` | Five tracks with additional per-piece timers | Useful for leaf attribution; nested/instrumented totals are not headline wall times. |
+| `profiling/results/pass2/*.prof`, `*_cumulative.txt`, `*_tottime.txt` | cProfile for Starry_Cityscape, Sunrise_Slopes, and Toad_Temple | Profiler-inflated attribution; native Numba time is not a separate cProfile child. |
+| `profiling/results/pass2/io_timings.json` and writer/normalization profiles | Three writer examples and one normalization example | cProfile-inflated I/O attribution. |
+| `profiling/results/pass2/graph_hotspots.json` | Three graph assemblies, direct component timings, and exact lookup-scan census | Read-only scratch harness; direct and cProfile runs are separate. |
+| `profiling/results/pass2/output_scale.json` | Output and array-size census of the retained optimized dataset | Read-only inspection of the certified output root. |
 
 ### Rules for reading the numbers
 
 - **Inclusive timers overlap.** `builder.build` contains `sampler.sample` and `clipping.get_result`; `sampler.sample` contains FPS and triangle-position sampling. A row marked “nested” must not be added to its parent.
 - **Warm compute, cold I/O, and cProfile are different measurements.** The warm compute-only total is **86.896 s**. The earlier phase run's KCL loading was **5.912 s** cold/inclusive, whereas the warm compute-only sweep measured **0.540 s**. cProfile walls of **8.994 s**, **10.989 s**, and **7.484 s** for the three representative tracks are profiler-inflated, not replacement wall timings.
 - **Scratch setup is not production I/O.** The normalization phase harness copied the complete output root into a scratch directory before measuring statistics and application. That **81.107 s** copy is reported only to explain the harness; it is not added to the pipeline's normal run time.
-- **No baseline profiler rerun.** The old `profile_phases.py` path can rewrite timing artifacts and apply normalization to the original baseline root. It was not used for this pass.
+- **No baseline profiler rerun.** The old `profiling/pass1/profile_phases.py` path can rewrite timing artifacts and apply normalization to the original baseline root. It was not used for this pass.
 
 ## 3. Dataset and output workload
 
@@ -90,7 +90,7 @@ The large difference between requested and generated points is intentional: the 
 
 The point arrays are padded to `(segments, 2048, 3)` float32. Thus the normalized-array size is based on **4,147 × 2,048 × 3** slots, not just the 8,462,611 valid points. The writer stores `points`, `points_world`, and `points_normalized` as separate fixed-width arrays; normalization loads and rewrites the complete `segments.npz` archive.
 
-Largest uncompressed `segments.npz` payloads are Sunrise_Slopes (**35.859 MB**), Starry_Cityscape (**28.618 MB**), Incendia_Castle (**26.722 MB**), Wuhu_Loop (**22.240 MB**), and Wuhu_Mountain (**20.948 MB**). Full per-track sizes are in `profiles/pass2/output_scale.json`.
+Largest uncompressed `segments.npz` payloads are Sunrise_Slopes (**35.859 MB**), Starry_Cityscape (**28.618 MB**), Incendia_Castle (**26.722 MB**), Wuhu_Loop (**22.240 MB**), and Wuhu_Mountain (**20.948 MB**). Full per-track sizes are in `profiling/results/pass2/output_scale.json`.
 
 ## 4. Warm compute attribution
 
@@ -272,7 +272,7 @@ These are investigation priorities, not claimed savings or implemented changes.
 
 ### Validation status
 
-- Fresh post-profiling regression result: **86 tests run, OK, 1 skipped** (`profiles/pass2/unit_tests_final.log`).
+- Fresh post-profiling regression result: **86 tests run, OK, 1 skipped** (`profiling/results/pass2/unit_tests_final.log`).
 - Earlier strict all-26 in-memory and serialized verification: **26/26 exact**, with zero clipping/point differences.
 - Earlier real-call FPS verification: **8,262 checks, 0 mismatches**.
 - Earlier full legacy/optimized output comparisons: **0 differences** after excluding only output-path metadata.
@@ -284,12 +284,12 @@ The known unresolved `metric="xz"` fallback issue for inputs with fewer than thr
 ### New scratch artifacts from this pass
 
 - `profile_pass2_clip_all.py` — all-track clipping/FPS component and duplicate census.
-- `profiles/pass2/clip_all_timings.json`, `profiles/pass2/clip_all.log` — component timings and exact piece counts.
+- `profiling/results/pass2/clip_all_timings.json`, `profiling/results/pass2/clip_all.log` — component timings and exact piece counts.
 - `profile_pass2_io.py` — writer and normalization internals on scratch output.
-- `profiles/pass2/io_timings.json`, `profiles/pass2/io.log`, and writer/normalization `.prof`/text reports.
+- `profiling/results/pass2/io_timings.json`, `profiling/results/pass2/io.log`, and writer/normalization `.prof`/text reports.
 - `profile_pass2_graph_hotspots.py` — read-only graph component and lookup-scan census.
-- `profiles/pass2/graph_hotspots.json`, `profiles/pass2/graph_hotspots.log` — graph measurements.
-- `profiles/pass2/output_scale.json` — output counts and array/file sizes.
-- `profiles/pass2/unit_tests_final.log` — fresh regression result.
+- `profiling/results/pass2/graph_hotspots.json`, `profiling/results/pass2/graph_hotspots.log` — graph measurements.
+- `profiling/results/pass2/output_scale.json` — output counts and array/file sizes.
+- `profiling/results/pass2/unit_tests_final.log` — fresh regression result.
 
-Earlier pass-two artifacts remain available under `profiles/pass2/`: `phase_timings.json`, `warm_phase_timings.json`, `focused_timings.json`, `leaf_timings.json`, the three cProfile sets, and their logs. The first-pass report remains `optimization_results.md`; the historical pre-optimization review remains `pipeline_performance_review.md`.
+Earlier pass-two artifacts remain available under `profiling/results/pass2/`: `phase_timings.json`, `warm_phase_timings.json`, `focused_timings.json`, `leaf_timings.json`, the three cProfile sets, and their logs. The first-pass report remains `docs/optimization_results.md`; the historical pre-optimization review remains `docs/pipeline_performance_review.md`.
