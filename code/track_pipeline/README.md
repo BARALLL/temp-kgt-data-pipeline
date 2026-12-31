@@ -136,12 +136,25 @@ they belong to `visualization/config.py`.
   approach into the route and uses `approach_then_lap`; legacy callers may emit an
   explicit open `start_approach`, which uses linear route progress. An approach is
   not an open lap, and no geometry is invented for missing source collision.
+- Physical geometry is segmented once over the retained, unique KMP quads. The
+  walk starts at the projected KMP start (`start_mode="kmp"`) or CP0
+  (`start_mode="lap_counter"`), follows one loop for a looping track or an
+  open start-to-finish walk for a non-looping track, and never copies geometry
+  for race laps. Explicit race/reset return links are excluded from this
+  physical geometry.
 - Cuts are parameterized along continuous midline distance. Ordinary checkpoint
-  borders do not reset the current segment.
+  borders do not reset the current segment: target-length accumulation continues
+  across them. Short pieces occur only at the selected origin, an enabled
+  split/merge boundary, or the final piece of a physical walk.
 - A segment is a list of `(quad_index, t_start, t_end)` slices. Cut lines are
   interpolated between checkpoint left/right endpoints.
-- Split and merge vertices can force a boundary. Alternative lap routes share
-  exact slice signatures when possible.
+- Split and merge vertices can force a boundary when their respective flags are
+  enabled. Alternative routes and laps reuse the same physical intervals. Route
+  occurrences retain the exact portion of a continuous segment they traverse,
+  so a partial approach/lap occurrence does not charge the whole segment to the
+  route. A one-node physical loop uses an explicit self-link rather than
+  duplicating its terrain. Links marked `route_only` are retained for route
+  occurrence validation but excluded from physical topology and cycle counts.
 - Clipping is against vertical XZ prisms, preserving full triangle height and
   every enabled KCL collision type. No normal vectors are generated. Half-plane
   tolerances are distances in metres, not cross-product areas.

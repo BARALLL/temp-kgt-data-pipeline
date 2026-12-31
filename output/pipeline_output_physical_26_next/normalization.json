@@ -1,0 +1,275 @@
+{
+  "mode": "uniform",
+  "formula": "points_normalized = points / scales",
+  "centering": "none; scale-only normalization",
+  "source_points_field": "points",
+  "source_coordinate_frame": "canonical segment-local XYZ; padded values excluded",
+  "uniform_std_definition": "population standard deviation over all valid XYZ coordinate values",
+  "point_count": 8462611,
+  "mean_xyz_m": [
+    -1.1703386221574763e-11,
+    1.7621542341908524e-09,
+    -6.707647511804492e-10
+  ],
+  "axis_std_m": [
+    10.02161053870802,
+    52.966057737467,
+    47.91780453815148
+  ],
+  "uniform_std_m": 41.64113327706436,
+  "scales": [
+    41.64113327706436,
+    41.64113327706436,
+    41.64113327706436
+  ],
+  "scalar_scale_m": 41.64113327706436,
+  "zero_variance_axes": [],
+  "graph_normalization": {
+    "spatial_vector_axes": "component-wise scales in each stored frame",
+    "frame_semantics": "x/y/z use the lap/start frame; legacy prev_x/prev_y/prev_z fields, when present, use the previous-node frame; new outputs omit them; no world-frame reinterpretation",
+    "scalar_spatial_features": "uniform global std",
+    "progress_counts_and_flags": "unchanged"
+  },
+  "scope": "dataset_statistics_with_selected_track_application",
+  "statistics_root": "output/pipeline_output_physical_26_next",
+  "statistics_tracks": [
+    "Area_64",
+    "Aura_Metropolis",
+    "Captains_Shore",
+    "Coastal_Island",
+    "Comet_Starway",
+    "Dreamworld_Cloudway",
+    "Fiery_Factory_Fading_Frost",
+    "Fiery_Mountain",
+    "Garden_of_Dreams",
+    "Ghost_Valley_6",
+    "Grassland_Road",
+    "Incendia_Castle",
+    "Lava_Rampage",
+    "Marble_Towers",
+    "Medieval_Castlegrounds",
+    "Pillarstone_Raceway",
+    "Secluded_Island",
+    "Starry_Cityscape",
+    "Sunrise_Slopes",
+    "Super_Marine_World",
+    "The_Rabbit_Hole",
+    "Toad_Temple",
+    "Varemi_Circle_Circuit",
+    "Wario_Lair",
+    "Wuhu_Loop",
+    "Wuhu_Mountain"
+  ],
+  "applied_tracks": [
+    "Area_64",
+    "Aura_Metropolis",
+    "Captains_Shore",
+    "Coastal_Island",
+    "Comet_Starway",
+    "Dreamworld_Cloudway",
+    "Fiery_Factory_Fading_Frost",
+    "Fiery_Mountain",
+    "Garden_of_Dreams",
+    "Ghost_Valley_6",
+    "Grassland_Road",
+    "Incendia_Castle",
+    "Lava_Rampage",
+    "Marble_Towers",
+    "Medieval_Castlegrounds",
+    "Pillarstone_Raceway",
+    "Secluded_Island",
+    "Starry_Cityscape",
+    "Sunrise_Slopes",
+    "Super_Marine_World",
+    "The_Rabbit_Hole",
+    "Toad_Temple",
+    "Varemi_Circle_Circuit",
+    "Wario_Lair",
+    "Wuhu_Loop",
+    "Wuhu_Mountain"
+  ],
+  "tracks": [
+    {
+      "track": "Area_64",
+      "segments_file": "output/pipeline_output_physical_26_next/Area_64/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Aura_Metropolis",
+      "segments_file": "output/pipeline_output_physical_26_next/Aura_Metropolis/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Captains_Shore",
+      "segments_file": "output/pipeline_output_physical_26_next/Captains_Shore/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Coastal_Island",
+      "segments_file": "output/pipeline_output_physical_26_next/Coastal_Island/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Comet_Starway",
+      "segments_file": "output/pipeline_output_physical_26_next/Comet_Starway/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Dreamworld_Cloudway",
+      "segments_file": "output/pipeline_output_physical_26_next/Dreamworld_Cloudway/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Fiery_Factory_Fading_Frost",
+      "segments_file": "output/pipeline_output_physical_26_next/Fiery_Factory_Fading_Frost/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Fiery_Mountain",
+      "segments_file": "output/pipeline_output_physical_26_next/Fiery_Mountain/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Garden_of_Dreams",
+      "segments_file": "output/pipeline_output_physical_26_next/Garden_of_Dreams/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Ghost_Valley_6",
+      "segments_file": "output/pipeline_output_physical_26_next/Ghost_Valley_6/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Grassland_Road",
+      "segments_file": "output/pipeline_output_physical_26_next/Grassland_Road/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Incendia_Castle",
+      "segments_file": "output/pipeline_output_physical_26_next/Incendia_Castle/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Lava_Rampage",
+      "segments_file": "output/pipeline_output_physical_26_next/Lava_Rampage/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Marble_Towers",
+      "segments_file": "output/pipeline_output_physical_26_next/Marble_Towers/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Medieval_Castlegrounds",
+      "segments_file": "output/pipeline_output_physical_26_next/Medieval_Castlegrounds/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Pillarstone_Raceway",
+      "segments_file": "output/pipeline_output_physical_26_next/Pillarstone_Raceway/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Secluded_Island",
+      "segments_file": "output/pipeline_output_physical_26_next/Secluded_Island/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Starry_Cityscape",
+      "segments_file": "output/pipeline_output_physical_26_next/Starry_Cityscape/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Sunrise_Slopes",
+      "segments_file": "output/pipeline_output_physical_26_next/Sunrise_Slopes/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Super_Marine_World",
+      "segments_file": "output/pipeline_output_physical_26_next/Super_Marine_World/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "The_Rabbit_Hole",
+      "segments_file": "output/pipeline_output_physical_26_next/The_Rabbit_Hole/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Toad_Temple",
+      "segments_file": "output/pipeline_output_physical_26_next/Toad_Temple/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Varemi_Circle_Circuit",
+      "segments_file": "output/pipeline_output_physical_26_next/Varemi_Circle_Circuit/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Wario_Lair",
+      "segments_file": "output/pipeline_output_physical_26_next/Wario_Lair/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Wuhu_Loop",
+      "segments_file": "output/pipeline_output_physical_26_next/Wuhu_Loop/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    },
+    {
+      "track": "Wuhu_Mountain",
+      "segments_file": "output/pipeline_output_physical_26_next/Wuhu_Mountain/segments.npz",
+      "normalized_points_field": "points_normalized",
+      "graph_normalized": true,
+      "statistics_root": "output/pipeline_output_physical_26_next"
+    }
+  ]
+}

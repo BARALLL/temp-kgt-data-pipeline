@@ -8,6 +8,7 @@ from typing import Optional
 
 from .geometry import slice_length_m as _slice_length
 from .models import CheckpointGraph, Route, Segment
+from .route_enumeration import route_segment_occurrences, route_traversal_slices
 
 EPS = 1e-8
 
@@ -93,14 +94,16 @@ def _route_lap_cycle(
 
     events: list[float] = []
     total = 0.0
-    for part in parts:
-        for slice_ in part.slices:
-            length = _slice_length(graph, slice_)
-            if abs(float(slice_.t_start)) <= EPS and slice_.edge.from_cp == lap:
-                events.append(total)
-            if abs(float(slice_.t_end) - 1.0) <= EPS and slice_.edge.to_cp == lap:
-                events.append(total + length)
-            total += length
+    # Use the route traversal, not the shared physical nodes: a continuous
+    # segment can contain both approach and lap portions and may be reused by
+    # several lap occurrences.
+    for slice_ in route_traversal_slices(route, graph):
+        length = _slice_length(graph, slice_)
+        if abs(float(slice_.t_start)) <= EPS and slice_.edge.from_cp == lap:
+            events.append(total)
+        if abs(float(slice_.t_end) - 1.0) <= EPS and slice_.edge.to_cp == lap:
+            events.append(total + length)
+        total += length
     if total <= EPS:
         return empty
     events.sort()
@@ -203,8 +206,15 @@ def _route_records(
             continue
         is_cycle = bool(route_cycles.get(route.route_id, False))
         is_start_approach = getattr(route, "role", "lap") == "start_approach"
-        parts = [segments[node_id] for node_id in ids]
-        lengths = [sum(_slice_length(graph, slice_) for slice_ in part.slices) for part in parts]
+        generated_ids, occurrences, occurrence_warnings = route_segment_occurrences(
+            graph, route, segments
+        )
+        if generated_ids == list(ids):
+            lengths = [float(item["length_m"]) for item in occurrences]
+            warnings.extend(occurrence_warnings)
+        else:
+            parts = [segments[node_id] for node_id in ids]
+            lengths = [sum(_slice_length(graph, slice_) for slice_ in part.slices) for part in parts]
         total = float(sum(lengths))
         if total <= EPS:
             warnings.append(f"route {route.route_id} has zero lap length")
@@ -214,15 +224,14 @@ def _route_records(
         # partial first/last edge pieces created by the KMP start projection.
         events = []
         cursor = 0.0
-        for part in parts:
-            for slice_ in part.slices:
-                length = _slice_length(graph, slice_)
-                if lap is not None:
-                    if abs(float(slice_.t_start)) <= EPS and slice_.edge.from_cp == lap:
-                        events.append(cursor)
-                    if abs(float(slice_.t_end) - 1.0) <= EPS and slice_.edge.to_cp == lap:
-                        events.append(cursor + length)
-                cursor += length
+        for slice_ in route_traversal_slices(route, graph):
+            length = _slice_length(graph, slice_)
+            if lap is not None:
+                if abs(float(slice_.t_start)) <= EPS and slice_.edge.from_cp == lap:
+                    events.append(cursor)
+                if abs(float(slice_.t_end) - 1.0) <= EPS and slice_.edge.to_cp == lap:
+                    events.append(cursor + length)
+            cursor += length
         if is_start_approach:
             # An approach ends at CP0; it is not a lap-relative cyclic route.
             # Keep its progress linear and record the distance to that boundary.
